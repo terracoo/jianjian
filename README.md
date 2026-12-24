@@ -36,7 +36,7 @@ loads GSAP from a CDN on each render (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_N
 ## Install
 
 ```bash
-git clone https://github.com/haoyangzhang99/jianjian.git
+git clone https://github.com/terracoo/jianjian.git
 cd jianjian
 bash setup.sh
 ```
