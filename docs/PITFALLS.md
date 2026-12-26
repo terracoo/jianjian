@@ -471,6 +471,10 @@ still applies to any editor project:
 
 ## Models
 
+- **Dropping faster-whisper also dropped PyAV, which the render needs.** `av` was listed only for
+  faster-whisper, but `render.py` imports it. The local tests passed because the old `.venv` still had
+  it; CI's clean install failed. Before removing a dependency, search the code for its import, and
+  trust a clean install over an old `.venv`.
 - **The docs kept naming the old models after the switch to mlx-whisper and Qwen3.5** (README, license
   list, a flag that doesn't exist). When a model or package changes, search the whole repo for its old
   name and update README.md, THIRD_PARTY_NOTICES.md, setup.sh and these docs in the same change.

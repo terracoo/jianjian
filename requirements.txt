@@ -1,6 +1,7 @@
 mlx-whisper>=0.4
 silero-vad>=5.1
 onnxruntime>=1.19
+av<17  # PyAV: render.py streams the source audio with it; 16 is the version tested
 mlx-lm>=0.30
 opencc-python-reimplemented==0.1.7
 imageio-ffmpeg>=0.5

@@ -16,6 +16,7 @@ Versions before 2026-12 bundled [pyJianYingDraft](https://github.com/GuanYixuan/
 | [PyTorch](https://github.com/pytorch/pytorch) (needed by silero-vad and mlx-whisper) | BSD-3-Clause and others |
 | [Numba](https://github.com/numba/numba), [SciPy](https://scipy.org) (needed by mlx-whisper) | BSD-2-Clause, BSD-3-Clause |
 | [tiktoken](https://github.com/openai/tiktoken) (needed by mlx-whisper) | MIT |
+| [PyAV](https://github.com/PyAV-Org/PyAV) | BSD-3-Clause (its wheels include FFmpeg libraries under the LGPL) |
 | [onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
 | [MLX](https://github.com/ml-explore/mlx) and [mlx-lm](https://github.com/ml-explore/mlx-lm) | MIT |
 | [transformers](https://github.com/huggingface/transformers), [tokenizers](https://github.com/huggingface/tokenizers), [huggingface_hub](https://github.com/huggingface/huggingface_hub) | Apache-2.0 |
