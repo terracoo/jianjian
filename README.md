@@ -43,7 +43,7 @@ the subtitle text to be sent. To keep everything on the Mac, run the `jianjian` 
 ## Install
 
 ```bash
-git clone https://github.com/haoyangzhang99/jianjian.git
+git clone https://github.com/terracoo/jianjian.git
 cd jianjian
 bash setup.sh
 ```
