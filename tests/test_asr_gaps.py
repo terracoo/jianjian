@@ -1,5 +1,5 @@
 """B6: speech the whole-file transcript has no words for is found and refilled."""
-from jianjian.asr import merge_words, word_gaps
+from jianjian.asr import merge_words, vad_chunks, word_gaps
 
 
 def w(s, e, t="x"):
@@ -29,3 +29,13 @@ def test_merge_words_drops_refilled_words_that_overlap_existing_ones():
     old = [w(0.0, 1.0, "a"), w(5.0, 6.0, "d")]
     new = [w(0.5, 1.2, "a2"), w(2.0, 2.5, "b"), w(3.0, 3.5, "c")]
     assert [x["w"] for x in merge_words(old, new)] == ["a", "b", "c", "d"]
+
+
+def test_vad_chunks_groups_into_windows_without_overlap():
+    vad = [(1.0, 10.0), (12.0, 25.0), (30.0, 45.0), (46.0, 55.0)]
+    chunks = vad_chunks(vad, duration=60.0, max_len=28.0, pad=0.25)
+    assert chunks == [(0.75, 25.25), (29.75, 55.25)]
+    # adjacent chunks never overlap
+    vad2 = [(0.1, 20.0), (20.1, 45.0)]
+    c2 = vad_chunks(vad2, duration=50.0, max_len=28.0, pad=0.25)
+    assert c2[0][1] <= c2[1][0]

@@ -18,7 +18,7 @@ timed to the final cut, and every recut means re-timing them.
    choose (`JIANJIAN frames` puts stills side by side with their times). Don't build the whole video before this.
 4. **Checkpoint `sample`:** render 10–30 s of the real video with the chosen look and wait for
    their OK.
-5. **Build the rest**, then the subtitles (checkpoint `subtitles`,
+5. **Build the rest**, then the subtitles (rewrite the draft translation line by line, required; checkpoint `subtitles`,
    [../reference/subtitles-review.md](../reference/subtitles-review.md)) and the result with the
    "Listen to these first" list (checkpoint `final`, [../SKILL.md](../SKILL.md) §3). With the small
    window, cut a short video with `--speed 1.2` in step 1, so the page is built on its final timing.

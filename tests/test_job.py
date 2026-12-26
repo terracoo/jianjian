@@ -48,7 +48,7 @@ class FakeASR:
     def __init__(self):
         self.calls = 0
 
-    def transcribe(self, audio, model_name, language, verbatim=False):
+    def transcribe(self, audio, model_name, language, verbatim=False, vad=None):
         self.calls += 1
         return {"language": "en", "model": "fake", "prompt": "en", "verbatim": verbatim,
                 "duration": len(audio) / self.SR, "segments": [],

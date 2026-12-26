@@ -7,24 +7,31 @@ finished MP4 — plus, if you want to adjust the edit by hand, a project for
 
 - **Pause trimming** with presets for Shorts, YouTube, conversations, podcasts and interviews
 - **Filler-word removal** (optional): uh / um and stutters automatically; "like / you know" after review
-- **Bilingual subtitles**, transcribed and translated on your Mac (Whisper + Qwen2.5 via MLX)
+- **Bilingual subtitles**, transcribed and translated on your Mac (Whisper + Qwen3.5 via MLX)
 - **An MP4** with burned-in subtitles, rendered by FFmpeg, and on request (`--project kdenlive`)
   **a new, editable Kdenlive project** that references your original file
 - **Optional speed-up** (e.g. 1.05×) with the voice pitch kept
 - **Cold open** (optional): start a short video on a hook line from later in the recording
 - **Built for coding agents** (Claude Code, Codex): a skill maps plain-language requests to the tool
 
-No paid software, no API keys, and no media leaves the Mac. The network is used once, at setup, to
+jianjian itself needs no paid software or API keys, and it uploads no media. The network is used once, at setup, to
 download open-source packages and models. The one exception is the optional `--animations`: it
 fetches HyperFrames and a headless Chrome the first time it runs, and the starter animation page
 loads GSAP from a CDN on each render (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+
+**If you use a coding agent**, what the agent reads goes to its provider (for example Anthropic or
+OpenAI) under that provider's terms. That includes the transcript and subtitles, and any still
+frames it looks at. The skill has the agent rewrite the local model's draft translation, so expect
+the subtitle text to be sent. To keep everything on the Mac, run the `jianjian` commands yourself.
 
 > jianjian is an independent project, not affiliated with or endorsed by KDE. Tested with
 > Kdenlive 25.12.2 on macOS. Want music or stickers? Drop the MP4 into any editor you like.
 
 ## Requirements
 
-- An Apple Silicon Mac (MLX translation needs it)
+- An Apple Silicon Mac (M1 or later): transcription and translation run on its GPU through MLX
+- 16 GB of RAM or more recommended; with less, setup picks a smaller translation model. So far
+  jianjian has only been tested on a 48 GB Mac
 - An arm64 Python 3.10–3.13, or [`uv`](https://github.com/astral-sh/uv)
 - About 12 GB of free disk for packages and models
 - [Kdenlive](https://kdenlive.org) only if you want a project to adjust (`--project kdenlive`; the
@@ -43,12 +50,12 @@ bash setup.sh
 
 Setup:
 
-- Creates `./.venv` with faster-whisper, mlx-lm, opencc, jieba and imageio-ffmpeg. Nothing is
-  installed system-wide.
+- Creates `./.venv` with mlx-whisper, silero-vad, mlx-lm, opencc, jieba and imageio-ffmpeg.
+  Nothing is installed system-wide.
 - Downloads the Whisper large-v3-turbo model (about 1.6 GB) into `~/.cache/huggingface`.
 - Downloads a translation model into the same cache, sized to your RAM:
-  - 16 GB or more: Qwen2.5-7B-Instruct, 4-bit, about 4.3 GB
-  - less than 16 GB: Qwen2.5-1.5B-Instruct, 4-bit, about 0.9 GB (lower translation quality)
+  - 16 GB or more: Qwen3.5-4B, 4-bit, about 3.1 GB
+  - less than 16 GB: Qwen3.5-2B, 4-bit, about 1.8 GB (lower translation quality)
 - Links the `jianjian` command into `~/.local/bin`.
 - Links `skill/` into `~/.agents/skills`, `~/.codex/skills` and `~/.claude/skills`, for whichever
   of those already exist, so coding agents can use it from plain language.
@@ -224,12 +231,12 @@ candidates with scores and cuts the ones you approve.
 
 ```
 video ─► 16 kHz audio ─► Silero VAD ─┐
-                    └─► faster-whisper (word timestamps) ─┤ (+ verbatim pass for filler words)
+                    └─► mlx-whisper (word timestamps) ────┤ (+ verbatim pass for filler words)
                                                           ├─► keep ranges, snapped to 1/fps
                                                           │      │
              subtitle cues ◄─ word grouping ◄─────────────┘      ├─► Kdenlive project (on request)
                 │                                                │      clips = keep ranges of the ORIGINAL file
-          MLX translation (Qwen2.5)                              │      subtitles = bilingual cues on the edit
+          MLX translation (Qwen3.5)                              │      subtitles = bilingual cues on the edit
                 │                                                └─► FFmpeg render (same keep ranges)
                 └──────────────── remapped onto edited timeline ─────────► SRT / ASS / burned-in MP4
 ```
@@ -252,6 +259,9 @@ video ─► 16 kHz audio ─► Silero VAD ─┐
 Tested on an Apple Silicon Mac (48 GB RAM) with a 15-minute, two-speaker English
 conversation recorded on a video call. A full run (transcribe, translate, render) took about
 4.5 minutes; expect roughly 15–20 minutes for a 60-minute episode.
+
+These results were measured with the earlier models (faster-whisper on the CPU, Qwen2.5-7B). They
+have not been measured again with mlx-whisper and Qwen3.5.
 
 **Fully automated and tested**
 

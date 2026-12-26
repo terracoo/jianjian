@@ -9,22 +9,8 @@ import os
 import re
 import subprocess
 import sys
-import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-
-try:
-    import faster_whisper  # noqa: F401
-except ImportError:
-    import numpy as np
-    fw = types.ModuleType("faster_whisper")
-
-    def decode_audio(path, sampling_rate=16000):
-        out = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(sampling_rate),
-                              "-f", "f32le", "-"], capture_output=True, check=True).stdout
-        return np.frombuffer(out, dtype=np.float32).copy()
-    fw.decode_audio = decode_audio
-    sys.modules["faster_whisper"] = fw
 
 
 def silence_vad(path, duration, noise="-35dB", d=0.25):

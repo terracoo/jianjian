@@ -11,8 +11,8 @@ Two or more people talking, usually long and horizontal. The brief sets `convers
    only what they approve. B-roll requests and clips to insert are in the same review:
    [../reference/fillers-review.md](../reference/fillers-review.md). Rerun with
    `--fillers <out>/fillers.json`.
-3. **Subtitles:** names, places and terms are where the recogniser fails; fix them and rerun with
-   `--cues` ([../reference/subtitles-review.md](../reference/subtitles-review.md)). Checkpoint
+3. **Subtitles:** names, places and terms are where the recogniser fails; fix them, rewrite the draft
+   translation line by line (required), and rerun with `--cues` ([../reference/subtitles-review.md](../reference/subtitles-review.md)). Checkpoint
    `subtitles`.
 4. **Result:** the MP4 and the "Listen to these first" list ([../SKILL.md](../SKILL.md) §3).
    Checkpoint `final`.

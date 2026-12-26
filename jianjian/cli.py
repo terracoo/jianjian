@@ -363,13 +363,13 @@ def cmd_doctor(a) -> int:
     print(f"jianjian {__version__}  python {sys.version.split()[0]}  mac={is_mac()}")
     ram = mac_ram_gb()
     print(f"RAM: {ram:.0f} GB" if ram else "RAM: unknown")
-    for mod in ("faster_whisper", "av", "numpy", "opencc", "mlx_lm"):
+    for mod in ("mlx_whisper", "silero_vad", "onnxruntime", "av", "numpy", "opencc", "mlx_lm"):
         try:
             __import__(mod)
             print(f"  [ok] {mod}")
         except Exception as e:
             print(f"  [--] {mod}: {e}")
-            ok = ok and mod not in ("faster_whisper", "av", "numpy")
+            ok = ok and mod not in ("mlx_whisper", "silero_vad", "av", "numpy")
     ff = find_ffmpeg()
     if ff:
         c = ffmpeg_caps(ff)

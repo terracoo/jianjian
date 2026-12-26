@@ -15,7 +15,8 @@ A 口播: one speaker, usually from a script, often vertical for short-video fee
 2. **Short-video feeds:** plan the first 30 seconds (hook, value, structure) and check it on the
    edited timeline: [../reference/short-video-opening.md](../reference/short-video-opening.md).
    Speed is 1.2× overall; don't ask again.
-3. **Subtitles:** fix names and terms, then rerun with `--cues`:
+3. **Subtitles:** fix names and terms, rewrite the draft translation line by line (required), then
+   rerun with `--cues`:
    [../reference/subtitles-review.md](../reference/subtitles-review.md). Checkpoint `subtitles`.
 4. **Result:** give the user the MP4 and the "Listen to these first" list from `report.md`
    ([../SKILL.md](../SKILL.md) §3). Checkpoint `final`.

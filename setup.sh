@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-time setup for jianjian on an Apple Silicon Mac. Safe to re-run.
 # - creates a private Python environment in ./.venv (nothing installed system-wide)
-# - installs faster-whisper, mlx-lm, opencc, imageio-ffmpeg, and jianjian itself (editable)
+# - installs mlx-whisper, silero-vad, mlx-lm, opencc, imageio-ffmpeg, and jianjian itself (editable)
 # - downloads the Whisper and translation models into the Hugging Face cache (~/.cache/huggingface)
 # - links the agent skill into ~/.agents/skills, ~/.codex/skills and ~/.claude/skills (if those exist)
 # - links the `jianjian` command into ~/.local/bin
@@ -17,8 +17,8 @@ echo "macOS $(sw_vers -productVersion 2>/dev/null || echo '?') on $(uname -m)"
 RAM_GB=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 8589934592) / 1073741824 ))
 FREE_GB=$(df -g "$HOME" | awk 'NR==2 {print $4}')
 echo "RAM: ${RAM_GB} GB   free disk: ${FREE_GB} GB"
-if (( RAM_GB >= 16 )); then MT_MODEL="mlx-community/Qwen2.5-7B-Instruct-4bit"; MT_GB=4.3
-else MT_MODEL="mlx-community/Qwen2.5-1.5B-Instruct-4bit"; MT_GB=0.9; fi  # 3B is not Apache-2.0
+if (( RAM_GB >= 16 )); then MT_MODEL="mlx-community/Qwen3.5-4B-MLX-4bit"; MT_GB=3.1
+else MT_MODEL="mlx-community/Qwen3.5-2B-MLX-4bit"; MT_GB=1.8; fi
 echo "Models to download (first run only): Whisper large-v3-turbo ~1.6 GB, $MT_MODEL ~${MT_GB} GB, Python packages ~1 GB"
 if (( FREE_GB < 12 )); then echo "ERROR: need at least 12 GB free disk"; exit 1; fi
 
@@ -46,13 +46,13 @@ if command -v uv >/dev/null 2>&1; then PIP=(uv pip install --python "$VENV/bin/p
 "${PIP[@]}" -q -r "$HERE/requirements.txt"
 # jianjian itself, editable: the command runs this folder's code, so a `git pull` needs no reinstall
 "${PIP[@]}" -q --no-deps -e "$HERE"
-"$VENV/bin/python" -c "import faster_whisper, mlx_lm, opencc; print('packages OK: faster-whisper', faster_whisper.__version__)"
+"$VENV/bin/python" -c "import mlx_whisper, silero_vad, mlx_lm, opencc; print('packages OK: mlx-whisper', mlx_whisper.__version__)"
 
 say "Downloading models (cached; skipped if already present)"
 "$VENV/bin/python" - "$MT_MODEL" <<'PY'
 import sys
 from huggingface_hub import snapshot_download
-for repo in ["mobiuslabsgmbh/faster-whisper-large-v3-turbo", sys.argv[1]]:
+for repo in ["mlx-community/whisper-large-v3-turbo", sys.argv[1]]:
     print("model:", repo, flush=True)
     snapshot_download(repo)
 print("models OK")

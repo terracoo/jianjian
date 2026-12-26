@@ -84,7 +84,7 @@ def load_transcript(asr, audio, vad, a, work: str, src: str, source: dict, patch
     else:
         t0 = time.time()
         tr = asr.transcribe(audio, model_name=a.whisper_model, language=None if a.lang == "auto" else a.lang,
-                            verbatim=verbatim)
+                            verbatim=verbatim, vad=vad)
         tr["model_arg"], tr["lang_arg"] = a.whisper_model, a.lang
         tr["seconds"] = round(time.time() - t0, 1)
     if "gaps" not in tr:  # fresh, or cached by a version without the check

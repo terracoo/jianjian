@@ -92,6 +92,11 @@ if the transcript itself is bad: hand fixes in `work/transcript.patch.json` (REA
 applied again afterwards. Each run writes a new MP4 (`_edited_2.mp4` …) and `job.json`; take the
 MP4 path from `report.md`, and use `jianjian rerun <out>` to repeat a run.
 
+**Translated subtitles are a draft until you rewrite them.** The local model is small. Before the
+`subtitles` checkpoint, go through every translated line and rewrite it
+([reference/subtitles-review.md](reference/subtitles-review.md)). Don't call a video with
+unreviewed translations done.
+
 ## 3. Check and report
 
 Read `<out>/report.md`. Report to the user: edited length and how much was removed, number of

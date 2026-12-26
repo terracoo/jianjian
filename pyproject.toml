@@ -11,9 +11,11 @@ license = {file = "LICENSE"}
 requires-python = ">=3.10,<3.14"
 # the same pins as requirements.txt (setup.sh installs from both)
 dependencies = [
-    "faster-whisper==1.2.1",
-    "av<17",  # faster-whisper 1.2.1 passes metadata_errors=, removed in PyAV 19
-    "mlx-lm>=0.21; sys_platform == 'darwin' and platform_machine == 'arm64'",  # translation, Apple Silicon only
+    "mlx-whisper>=0.4; sys_platform == 'darwin' and platform_machine == 'arm64'",  # ASR on Metal GPU
+    "silero-vad>=5.1",
+    "onnxruntime>=1.19",
+    "av<17",  # PyAV: render.py streams the source audio with it; 16 is the version tested
+    "mlx-lm>=0.30; sys_platform == 'darwin' and platform_machine == 'arm64'",  # translation, Apple Silicon only
     "opencc-python-reimplemented==0.1.7",
     "imageio-ffmpeg>=0.5",
     "numpy",

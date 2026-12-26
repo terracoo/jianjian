@@ -16,8 +16,9 @@ from .subs import Cue, cjk_ratio, is_cjk, to_simplified
 from .util import log
 
 DEFAULT_MODELS = {
-    "large": "mlx-community/Qwen2.5-7B-Instruct-4bit",   # >= 16 GB RAM
-    "small": "mlx-community/Qwen2.5-1.5B-Instruct-4bit", # < 16 GB RAM (3B is not Apache-2.0)
+    "large": "mlx-community/Qwen3.5-4B-MLX-4bit",    # >= 16 GB RAM (Apache-2.0)
+    "small": "mlx-community/Qwen3.5-2B-MLX-4bit",    # < 16 GB RAM (Apache-2.0)
+    "quality": "mlx-community/Qwen3.5-9B-MLX-4bit",  # optional larger model (Apache-2.0)
 }
 
 SYSTEM = {
@@ -57,8 +58,14 @@ class Translator:
     def _chat(self, system: str, user: str, max_tokens: int) -> str:
         from mlx_lm import generate
         msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-        prompt = self.tokenizer.apply_chat_template(msgs, add_generation_prompt=True)
-        return generate(self.model, self.tokenizer, prompt=prompt, max_tokens=max_tokens, verbose=False)
+        try:
+            prompt = self.tokenizer.apply_chat_template(
+                msgs, add_generation_prompt=True, enable_thinking=False
+            )
+        except TypeError:
+            prompt = self.tokenizer.apply_chat_template(msgs, add_generation_prompt=True)
+        out = generate(self.model, self.tokenizer, prompt=prompt, max_tokens=max_tokens, verbose=False)
+        return re.sub(r"<think>.*?</think>\s*", "", out, flags=re.DOTALL).strip()
 
     def translate_batch(self, lines: Sequence[str], context: Sequence[str], target: str,
                         after: Sequence[str] = ()) -> List[Optional[str]]:

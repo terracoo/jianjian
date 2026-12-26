@@ -450,24 +450,23 @@ def chunks(runs, max_len=20.0, max_gap=0.6):
 
 def transcribe_by_pause(path: str, lang: Optional[str] = None, model_name: str = "turbo") -> dict:
     """{"runs", "words", "language"}: each stretch of speech transcribed on its own."""
-    from faster_whisper import WhisperModel
-
     from . import asr
     audio = load_audio(path)
     runs = speech_runs(envelope(audio))
-    model = WhisperModel(asr.MODEL_ALIASES.get(model_name, model_name), device="cpu", compute_type="int8")
+    repo, model = asr.load_model(model_name)
     if not lang:
         kind, _ = asr.pick_prompt(asr.detect_languages(model, audio, n=4))
         lang = kind if kind in ("zh", "en") else None
     words = []
     for c0, c1 in chunks(runs):
         s0, e0 = max(0.0, c0 - 0.25), min(len(audio) / SR, c1 + 0.25)
-        segs, _ = model.transcribe(audio[int(s0 * SR):int(e0 * SR)], language=lang, word_timestamps=True,
-                                   vad_filter=False, condition_on_previous_text=False, beam_size=5, temperature=0.0)
-        for sg in segs:
-            for x in sg.words:
-                words.append({"w": x.word.strip(), "s": round(float(s0 + x.start), 3),
-                              "e": round(float(s0 + x.end), 3), "p": round(float(x.probability), 3)})
+        res = asr.transcribe_slice(audio[int(s0 * SR):int(e0 * SR)], repo, language=lang, temperature=0.0)
+        for sg in res.get("segments", []):
+            for x in sg.get("words") or []:
+                words.append({"w": x["word"].strip(), "s": round(float(s0 + float(x["start"])), 3),
+                              "e": round(float(s0 + float(x["end"])), 3),
+                              "p": round(float(x.get("probability", 1.0)), 3)})
+    asr._release_model()
     return {"runs": [[round(float(x), 2), round(float(y), 2)] for x, y in runs], "words": words, "language": lang,
             "duration": round(len(audio) / SR, 3)}
 
