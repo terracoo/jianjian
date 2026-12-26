@@ -41,11 +41,19 @@ belong to.
 
 ## Transcription
 
+- **`mlx-whisper` raises `NotImplementedError` if `beam_size` is passed**, and resets `initial_prompt`
+  after the first 30-s window when `condition_on_previous_text=False`. Use greedy decoding with
+  temperature fallback and group Silero VAD regions into ≤28-s chunks so `initial_prompt` (style or
+  verbatim fillers) applies to every window.
+- **Qwen3 / Qwen3.5 thinking mode breaks numbered subtitle translation** (`<think>...</think>`
+  blocks slow inference 3–5× and break `<number>. <translation>` parsing). Pass
+  `enable_thinking=False` in `apply_chat_template` and strip any `<think>` block as a fallback.
+
 - **`initial_prompt` only reaches the first 30-s window** (with `condition_on_previous_text=False`);
-  after that, transcripts lost punctuation. Send the style prompt as `hotwords`.
+  after that, transcripts lost punctuation. jianjian transcribes in
+  ≤28-s chunks so every chunk gets the prompt (with faster-whisper, before 2026-12, it was sent as `hotwords`).
 - **Names or term lists in the prompt leak into the transcript** and can start a repetition loop
   that swallows real speech. Fix names during review instead.
-- **PyAV 19 breaks faster-whisper 1.2.1** (`metadata_errors=` was removed). Keep `av<17`.
 - **Whisper drops "uh/um" and mistimes the ones it keeps** (often 0.1–0.5 s off). Use a verbatim
   pass to find fillers and locate each one on the waveform before cutting.
 - **Re-transcriptions misspell names** (e.g. a surname heard as a different word). Never match
@@ -463,4 +471,8 @@ still applies to any editor project:
 
 ## Models
 
-- **Qwen2.5-3B is not open source** ("qwen-research" license). The low-RAM fallback is Qwen2.5-1.5B.
+- **The docs kept naming the old models after the switch to mlx-whisper and Qwen3.5** (README, license
+  list, a flag that doesn't exist). When a model or package changes, search the whole repo for its old
+  name and update README.md, THIRD_PARTY_NOTICES.md, setup.sh and these docs in the same change.
+- **Qwen2.5-3B is not open source** ("qwen-research" license), unlike the other sizes. Check the
+  license of each model size before making it a default; the Qwen3.5 2B, 4B and 9B are Apache-2.0.

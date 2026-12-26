@@ -37,7 +37,6 @@ def test_edges_move_into_the_nearest_pause():
 
 
 def test_cut_a_generated_video(tmp_path):
-    pytest.importorskip("faster_whisper")
     from jianjian.util import ffmpeg_caps, find_ffmpeg
     ff = find_ffmpeg()
     if not ff or not shutil.which("ffprobe"):

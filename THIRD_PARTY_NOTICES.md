@@ -11,9 +11,11 @@ Versions before 2026-12 bundled [pyJianYingDraft](https://github.com/GuanYixuan/
 
 | Package | License |
 |---|---|
-| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (includes the Silero VAD model) | MIT |
-| [CTranslate2](https://github.com/OpenNMT/CTranslate2) | MIT |
-| [PyAV](https://github.com/PyAV-Org/PyAV) | BSD-3-Clause (its wheels include FFmpeg libraries under the LGPL) |
+| [mlx-whisper](https://github.com/ml-explore/mlx-examples/tree/main/whisper) | MIT |
+| [silero-vad](https://github.com/snakers4/silero-vad) (includes the Silero VAD model) | MIT |
+| [PyTorch](https://github.com/pytorch/pytorch) (needed by silero-vad and mlx-whisper) | BSD-3-Clause and others |
+| [Numba](https://github.com/numba/numba), [SciPy](https://scipy.org) (needed by mlx-whisper) | BSD-2-Clause, BSD-3-Clause |
+| [tiktoken](https://github.com/openai/tiktoken) (needed by mlx-whisper) | MIT |
 | [onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
 | [MLX](https://github.com/ml-explore/mlx) and [mlx-lm](https://github.com/ml-explore/mlx-lm) | MIT |
 | [transformers](https://github.com/huggingface/transformers), [tokenizers](https://github.com/huggingface/tokenizers), [huggingface_hub](https://github.com/huggingface/huggingface_hub) | Apache-2.0 |
@@ -39,12 +41,12 @@ Kdenlive or MLT code.
 
 | Model | License |
 |---|---|
-| Whisper large-v3-turbo (OpenAI), CTranslate2 conversion [mobiuslabsgmbh/faster-whisper-large-v3-turbo](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo) | MIT |
-| [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct), 4-bit MLX conversion by mlx-community (16 GB+ RAM) | Apache-2.0 |
-| [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), 4-bit MLX conversion by mlx-community (under 16 GB RAM) | Apache-2.0 |
+| Whisper large-v3-turbo (OpenAI), MLX conversion [mlx-community/whisper-large-v3-turbo](https://huggingface.co/mlx-community/whisper-large-v3-turbo) | MIT |
+| [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B), 4-bit MLX conversion by mlx-community (16 GB+ RAM) | Apache-2.0 |
+| [Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B), 4-bit MLX conversion by mlx-community (under 16 GB RAM) | Apache-2.0 |
 
-Qwen2.5-3B is deliberately not used: it is released under the "qwen-research" license, not an
-open-source one. If you pass another model with `--mt-model`, check its license yourself.
+`--mt-model quality` downloads [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) (Apache-2.0) on
+first use, also as a 4-bit MLX conversion by mlx-community. If you pass another model with `--mt-model`, check its license yourself.
 
 ## Used only by `--animations` (optional, not bundled, not installed by `setup.sh`)
 

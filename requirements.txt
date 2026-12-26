@@ -1,6 +1,7 @@
-faster-whisper==1.2.1
-av<17  # faster-whisper 1.2.1 passes metadata_errors=, removed in PyAV 19
-mlx-lm>=0.21
+mlx-whisper>=0.4
+silero-vad>=5.1
+onnxruntime>=1.19
+mlx-lm>=0.30
 opencc-python-reimplemented==0.1.7
 imageio-ffmpeg>=0.5
 numpy

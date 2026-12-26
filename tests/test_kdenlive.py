@@ -93,7 +93,7 @@ def test_edit_makes_only_the_mp4_unless_a_project_is_asked_for(monkeypatch):
 
 @pytest.mark.skipif(not (FF and MELT), reason="needs ffmpeg and melt (Kdenlive)")
 def test_melt_plays_the_cuts_in_sync(tmp_path):
-    from faster_whisper import decode_audio
+    from jianjian.asr import decode_audio
 
     from jianjian.media import probe
 

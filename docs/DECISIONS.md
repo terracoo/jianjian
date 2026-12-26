@@ -76,19 +76,25 @@ were tried and failed.
   or stickers can drop the MP4 into Jianying. The pitfalls learned are kept in docs/PITFALLS.md →
   History; the code is in the git history before this change.
 
-## Transcription (faster-whisper)
+## Transcription (mlx-whisper + Silero VAD)
 
-- **The style prompt is sent as `hotwords`, not `initial_prompt`.** With
-  `condition_on_previous_text=False`, faster-whisper only uses `initial_prompt` for the first 30-s
-  window; everything after it came out lowercase and unpunctuated. Hotwords go with every window.
+- **mlx-whisper on Apple Metal GPU replaced faster-whisper (CPU int8).** CTranslate2 has no Metal
+  backend, so `faster-whisper` ran on CPU threads and pinned `av<17`. `mlx-whisper` runs
+  `mlx-community/whisper-large-v3-turbo` on Metal GPU (4–6× faster), while audio decoding uses
+  `ffmpeg` directly and speech detection uses `silero-vad` (ONNX).
+- **VAD-grouped 28-s chunks keep `initial_prompt` active on every window.** With
+  `condition_on_previous_text=False`, `mlx-whisper` resets `prompt_reset_since` after the first
+  30-s window, dropping the style or verbatim prompt on later windows. Grouping Silero VAD speech
+  regions into ≤28-s chunks gives each window full context, skips silence, and applies
+  `initial_prompt` (style or `VERBATIM_PROMPTS`) to every chunk.
+- **No `beam_size` in `mlx-whisper`.** `mlx-whisper` raises `NotImplementedError` when `beam_size`
+  is set; greedy decoding with temperature fallback is used instead.
 - **The prompt language is chosen by sampling.** Language detection on 8 windows spread over the
   file picks an English, Chinese or bilingual prompt. A bilingual prompt on an English-only
   episode hurt punctuation.
-- **No names or terms in the prompt.** Tested: a list of names in `hotwords` leaked into the
+- **No names or terms in the prompt.** Tested: a list of names in the prompt leaked into the
   transcript as text and set off a repetition loop (the same title over and over) that swallowed
   about 30 s of real speech. Fix names during review instead (`--cues`).
-- **PyAV is pinned below 17.** faster-whisper 1.2.1 passes `metadata_errors=` to `av.open`, which
-  PyAV 19 removed.
 
 - **Gaps are refilled chunk by chunk, not by transcribing everything chunk by chunk.** A whole-file
   pass reads better (more context, fewer single-word errors) but now and then drops whole sentences.
@@ -299,6 +305,12 @@ were tried and failed.
   never inside a jieba word, and not on a word that leans on the next (是, 的, 就 …). Whisper gives
   Chinese one character at a time, often with no pause between, so a plain length limit split 经|济.
 
+- **The agent rewrites the local translation (required in the skill).** The local model is small and
+  its output reads stiffly even when it is correct. In a finished 76-line en → zh talk the published
+  Chinese lines were the agent's rewrite, not the Qwen3.5-4B draft. The local model stays: it gives a
+  draft, and it is the only translation when jianjian runs without an agent. The README says that the
+  subtitle text then goes to the agent's provider.
+
 ## Render (FFmpeg)
 
 - **Audio is built in Python** (`render.build_audio`): the keep ranges are joined at 48 kHz, where
@@ -338,6 +350,9 @@ were tried and failed.
 
 ## Models and licenses
 
-- Translation uses Qwen2.5-7B-Instruct (Apache-2.0) on Macs with 16 GB+ RAM and
-  Qwen2.5-1.5B-Instruct (Apache-2.0) below that. Qwen2.5-3B was dropped: it uses the
-  "qwen-research" license, not an open-source one.
+- Translation uses `mlx-community/Qwen3.5-4B-MLX-4bit` (Apache-2.0, ~3.1 GB) on Macs with 16 GB+
+  RAM and `mlx-community/Qwen3.5-2B-MLX-4bit` (Apache-2.0, ~1.8 GB) below that, with
+  `enable_thinking=False` so no `<think>` tokens slow down or break line-numbered output.
+  `--mt-model quality` selects `mlx-community/Qwen3.5-9B-MLX-4bit` (Apache-2.0, ~6.0 GB).
+  Dedicated MT models (HY-MT1.5, TranslateGemma) were not made defaults because their licenses are
+  not OSI open-source licenses.

@@ -131,7 +131,7 @@ def check_render(out_path: str, src_audio: np.ndarray, keeps: Sequence[KeepRange
                  insert_audio: Sequence[np.ndarray] = (), size: Optional[Tuple[int, int]] = None) -> dict:
     """insert_audio: 16-kHz mono audio of the converted clips that keep ranges with media 1, 2, ... play.
     size: the source's displayed (width, height); the output must match it with no rotation left on."""
-    from faster_whisper import decode_audio
+    from .asr import decode_audio
     problems: List[str] = []
     info = probe(out_path)
     if info.rotation:

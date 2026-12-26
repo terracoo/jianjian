@@ -105,13 +105,12 @@ def find_answers(videos: List[str]) -> Optional[str]:
 
 
 def detect_language(path: str) -> str:
-    """zh / en / mixed from a few 30-s windows (loads the Whisper model: ~10 s)."""
-    from faster_whisper import WhisperModel
-
+    """zh / en / mixed from a few 30-s windows (loads the Whisper model on Metal GPU)."""
     from . import asr
     audio = asr.load_audio(path)
-    model = WhisperModel(asr.MODEL_ALIASES["turbo"], device="cpu", compute_type="int8")
+    _, model = asr.load_model("turbo")
     counts = asr.detect_languages(model, audio, n=4)
+    asr._release_model()
     kind, _ = asr.pick_prompt(counts)
     return {"bi": "mixed"}.get(kind, kind)
 
@@ -130,7 +129,7 @@ def facts(videos: List[str], detect: bool = True) -> dict:
         if detect and m.has_audio:
             try:
                 f["language"] = detect_language(v)
-            except Exception as e:  # no model yet, or no faster-whisper: ask instead
+            except Exception as e:  # no model yet, or no mlx-whisper: ask instead
                 f["language_error"] = str(e)[:200]
         files.append(f)
     out = {"files": files, "duration": round(sum(f["duration"] for f in files), 2),
