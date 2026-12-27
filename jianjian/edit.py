@@ -547,7 +547,9 @@ class EditJob:
             from .media import probe
             npx = find_npx()
             if not npx:
-                die("--animations needs Node.js 22+ (npx) for HyperFrames: brew install node")
+                die("--animations needs Node.js 22+ (npx) for HyperFrames. No admin password needed: "
+                    "unpack the macOS arm64 .tar.gz (not the .pkg) from https://nodejs.org/en/download into your "
+                    "home folder and put its bin/ on the PATH")
             try:
                 placed = load_animations(a.animations, self.tmap, self.tr["words"], a.fps, a.speed)
             except (ValueError, FileNotFoundError) as e:
@@ -579,7 +581,7 @@ class EditJob:
         from . import kdenlive as kd
         from .validate import check_project
         if not kd.find_app():
-            log("NOTE: Kdenlive isn't installed; writing the project anyway (brew install --cask kdenlive)")
+            log("NOTE: Kdenlive isn't installed; writing the project anyway (https://kdenlive.org)")
         name = kd.free_name(self.out, a.project_name or f"{self.stem}_auto_{time.strftime('%m%d-%H%M')}")
         subs = bool(self.order or self.cards)
         project = kd.build_project(

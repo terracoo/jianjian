@@ -8,7 +8,15 @@ description: Edit a podcast/meeting video on this Mac — remove long pauses, ad
 Everything runs locally. Tool: the `jianjian` command (`setup.sh` links it into `~/.local/bin`); call it
 `JIANJIAN` below. If it isn't on the PATH, it is `bin/jianjian` in the jianjian repo — this skill folder is a
 symlink into that repo, so the repo is the parent of this file's real location. If `JIANJIAN doctor` says it
-isn't set up, run `bash <repo>/setup.sh` first.
+isn't set up or a model is missing, run `bash <repo>/setup.sh` first, in the background (the downloads
+can outlast a foreground command's time limit; if interrupted, run it again).
+Keep checking until setup has exited, and say jianjian is ready only when setup and `doctor` both exited with 0.
+
+Assume the user never opens a terminal: run every command yourself and give them results, not commands.
+Never use `sudo`, install Homebrew or start anything that asks for their Mac password. If a tool is
+missing, use a download that unpacks into the home folder; if there is none, explain and ask.
+Explainer visuals need Node.js 22+, ffmpeg and ffprobe, which setup does not install: `doctor` shows what is
+missing. Say so before planning a video with visuals; plain edits need none of them.
 
 ## 0. Before every new video: intake, at most four questions, a confirmation sheet
 

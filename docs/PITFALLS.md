@@ -11,6 +11,7 @@ belong to.
 - [Subtitles and translation](#subtitles-and-translation)
 - [Render and checks](#render-and-checks)
 - [Code](#code)
+- [Setup on a new Mac](#setup-on-a-new-mac)
 - [Before the edit (intake and brief)](#before-the-edit-intake-and-brief)
 - [History: Jianying drafts (removed 2026-12)](#history-jianying-drafts-removed-2026-12)
 - [Models](#models)
@@ -432,6 +433,37 @@ belong to.
 - **Old setups lacked the installed command.** Once the launcher ran `.venv/bin/jianjian` instead of
   setting `PYTHONPATH`, a `.venv` made before had no such command. The launcher now says to run
   `setup.sh` again instead of failing with a Python error.
+
+## Setup on a new Mac
+
+- **The Python error sent people to Homebrew.** macOS's own Python is 3.9, too old, and installing
+  Homebrew asks for an admin password, which an agent can't type and a new user finds suspicious.
+  `setup.sh` now downloads a pinned, checksummed uv into `./.uv` and lets it fetch Python there.
+  Nothing in the install may need a password.
+- **`git` and `/usr/bin/python3` can open Apple's install dialog.** Without the Command Line Tools both
+  are stand-ins. The README has the agent test with `xcode-select -p` and use the `.tar.gz` instead, and
+  setup never runs macOS's own Python. uv also calls one, `install_name_tool`, on a Python it downloads;
+  setup puts a do-nothing stand-in first on the PATH. To look for more, put logging fakes of the
+  developer tools first on the PATH and run setup.
+- **A clone in a temporary folder works until macOS cleans it up,** because the skill and command link to
+  it. Setup refuses temporary folders, and the README names `~/jianjian`.
+- **Setup's last line told the agent to run `jianjian edit --preset`,** which skips the questions and the
+  confirmation sheet. Messages an agent reads are instructions: point them to SKILL.md.
+- **A failed model download printed only a Python traceback.** Catch errors from the network in
+  `setup.sh` and say in Chinese and English what to check and which command to run again.
+- **`doctor` passed with no models on disk.** It checked only the packages, and setup ignored its
+  exit code. `doctor` now looks for both models (offline) and returns 1 if one is missing, and
+  setup stops with an error. A health check must test everything the first real job needs.
+  The first version used `snapshot_download(local_files_only=True)` and reported a working model as
+  missing, because loading a model never fetches its README. Look for the files loading needs.
+- **Setup can outlast an agent's command time limit.** It took about 6 minutes on a fast
+  connection. Agents run it in the background; it is safe to run again. An agent may then report
+  success as soon as it has started: the README says to wait for the exit code and for `doctor`.
+- **Open: explainer visuals still have no install without Homebrew.** Plain edits use the ffmpeg inside
+  imageio-ffmpeg, but HyperFrames needs Node.js and looks for ffmpeg, ffprobe (not in
+  imageio-ffmpeg) and Chrome. Idea: have the first `--animations` run download Node's `.tar.gz` and
+  static ffmpeg/ffprobe builds into the jianjian folder, pinned and checksummed like uv. Until then
+  `doctor` lists what is missing.
 
 ## Before the edit (intake and brief)
 

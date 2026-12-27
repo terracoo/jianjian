@@ -1,5 +1,6 @@
 # local environment (rebuilt by setup.sh)
 .venv/
+.uv/
 __pycache__/
 *.pyc
 

@@ -15,7 +15,11 @@ This folder is a local video-editing pipeline: it makes an MP4, and a Kdenlive p
 - For Douyin / Xiaohongshu / Shorts, suggest the 3 / 15 / 30 s opening plan (hook, value,
   structure) and build the deliverable to it (skill/reference/short-video-opening.md).
 - Run jobs with `bin/jianjian edit "<video>"` (settings from the brief); check `<video>_edit/report.md` afterwards.
-- `bin/jianjian doctor` checks the environment; `bash setup.sh` installs/repairs it.
+- `bin/jianjian doctor` checks the environment; `bash setup.sh` installs/repairs it. Run setup in the
+  background: the downloads can outlast a foreground command's time limit. If interrupted, run it again.
+  Keep checking until it has exited; say it is ready only when setup and `doctor` both exited with 0.
+- Never use `sudo`, install Homebrew or start anything that asks the user for their Mac password.
+  Assume the user has no terminal: you run every command.
 - Don't touch the source video, earlier MP4s or existing Kdenlive projects; jianjian only adds new ones.
 - Read docs/DECISIONS.md before changing the pipeline; run `.venv/bin/python -m pytest` after.
 - Personal notes (episodes, names, paths) go in STATUS.md (git-ignored), never in tracked files.
