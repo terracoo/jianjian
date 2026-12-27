@@ -32,24 +32,51 @@ the subtitle text to be sent. To keep everything on the Mac, run the `jianjian` 
 - An Apple Silicon Mac (M1 or later): transcription and translation run on its GPU through MLX
 - 16 GB of RAM or more recommended; with less, setup picks a smaller translation model. So far
   jianjian has only been tested on a 48 GB Mac
-- An arm64 Python 3.10–3.13, or [`uv`](https://github.com/astral-sh/uv)
-- About 12 GB of free disk for packages and models
+- About 7 GB of disk for packages and models; setup asks for 10 GB free
+- Nothing else: setup uses your arm64 Python 3.10–3.13 or [`uv`](https://github.com/astral-sh/uv), or
+  downloads a private Python into its own folder. No Homebrew, Xcode or admin password
 - [Kdenlive](https://kdenlive.org) only if you want a project to adjust (`--project kdenlive`; the
   MP4 doesn't need it). On macOS 27, use
   [Kdenlive 25.12.2](https://download.kde.org/Attic/kdenlive/25.12/macOS/): 26.04 and later crash
-  at startup there (see [docs/PITFALLS.md](docs/PITFALLS.md) → Kdenlive). Elsewhere `brew install --cask kdenlive` is fine.
-- Node.js 22+ for explainer animations (optional: only `--animations` needs it; `brew install node`)
+  at startup there (see [docs/PITFALLS.md](docs/PITFALLS.md) → Kdenlive).
+- Node.js 22+ for explainer animations (optional: only `--animations` and
+  `jianjian visuals` need it, and HyperFrames also looks for ffmpeg, ffprobe and Chrome). The
+  `.tar.gz` from [nodejs.org](https://nodejs.org/en/download) needs no admin password; the `.pkg` does
 
 ## Install
 
-```bash
-git clone https://github.com/terracoo/jianjian.git
-cd jianjian
-bash setup.sh
-```
+Paste this into Claude Code (or another coding agent):
 
-Setup:
+> Install this skill and check that it works: https://github.com/terracoo/jianjian
 
+You don't need a terminal, and nothing should ask for your Mac password. The download is about 5 GB.
+
+### Steps for the coding agent
+
+1. Tell the user first: the download is about 5 GB, it can take from a few minutes to an hour or
+   more, and no password is needed. **Never use `sudo` or install Homebrew for this.** If a password
+   seems necessary, something is wrong: stop and explain.
+2. Put the repo in `~/jianjian`, not in a temporary folder or the current project: the skill links to
+   it. If `~/jianjian` already exists, look at what it is before writing to it.
+   - If `xcode-select -p` prints a path: `git clone https://github.com/terracoo/jianjian.git ~/jianjian`
+   - If it reports an error, don't run `git` (macOS would open an install dialog). Run:
+     ```bash
+     mkdir -p ~/jianjian && curl -fL https://github.com/terracoo/jianjian/archive/refs/heads/main.tar.gz | tar xz --strip-components=1 -C ~/jianjian
+     ```
+3. Run `bash ~/jianjian/setup.sh` **in the background**: it can outlast a foreground command's time
+   limit. Then **keep checking until it has exited**, and tell the user now and then how it is going.
+   Starting it is not finishing it: don't say jianjian is installed or ready yet. If it fails or is
+   interrupted, read the end of its output, fix the cause and run it again.
+4. Only after setup has exited with 0, run `~/jianjian/bin/jianjian doctor`. It exits with 0 only if the
+   required packages and both models are there. **Tell the user it is ready only when both exited with 0.**
+5. Read `~/jianjian/skill/SKILL.md`, then ask the user for a video and what they want done with it.
+   If the skill isn't listed in a later request, start a new session.
+
+To update: `git pull` in `~/jianjian`, or run the `curl` line again, then `bash ~/jianjian/setup.sh`.
+
+### What setup does
+
+- If the Mac has no suitable Python, downloads one into `./.uv`.
 - Creates `./.venv` with mlx-whisper, silero-vad, mlx-lm, opencc, jieba and imageio-ffmpeg.
   Nothing is installed system-wide.
 - Downloads the Whisper large-v3-turbo model (about 1.6 GB) into `~/.cache/huggingface`.
@@ -60,7 +87,8 @@ Setup:
 - Links `skill/` into `~/.agents/skills`, `~/.codex/skills` and `~/.claude/skills`, for whichever
   of those already exist, so coding agents can use it from plain language.
 
-No macOS permissions are needed. jianjian reads your video and writes only into a new
+It never asks for your Mac password. macOS may ask whether your agent's app may open the folder
+your video is in; that is normal. jianjian reads your video and writes only into a new
 `<name>_edit/` output folder next to it. It never overwrites an MP4 or a project; it only adds new
 ones.
 
@@ -326,7 +354,7 @@ topic before changing that part, and add what you run into.
 
 | Problem | Fix |
 |---|---|
-| `jianjian is not set up yet` | `bash setup.sh` |
+| `jianjian is not set up yet`, or `doctor` says a model is not downloaded | `bash setup.sh` |
 | `jianjian: command not found` | Add `~/.local/bin` to your PATH, or run `bin/jianjian` from the repo |
 | Kdenlive crashes at startup | On macOS 27, install [Kdenlive 25.12.2](https://download.kde.org/Attic/kdenlive/25.12/macOS/) instead of 26.x (`jianjian doctor` warns). Kdenlive's first run also shows a Quick Setup dialog: click Start Editing. |
 | Media offline in Kdenlive | The source video was moved or renamed. Put it back, or rerun jianjian. |
@@ -335,7 +363,7 @@ topic before changing that part, and add what you run into.
 | Cuts feel too aggressive | A gentler preset (`podcast`, `interview`), or raise `--keep-pause` |
 | Wrong language on a section | `--lang zh` for an all-Chinese show, or fix the lines in `cues.json` and rerun with `--cues` |
 | No burned-in subtitles in the MP4 | No ffmpeg with libass was found. jianjian prefers an ffmpeg with libass and falls back to the one bundled with imageio-ffmpeg; Homebrew's ffmpeg 8+ has none. Re-run `setup.sh`, or set `JIANJIAN_FFMPEG` to an ffmpeg with libass. |
-| `ERROR: need an arm64 Python` | `brew install python@3.12`, or install `uv` |
+| `ERROR: need Python 3.10-3.13 or uv` | jianjian needs an Apple Silicon Mac, and an agent or terminal that isn't running under Rosetta |
 
 ## Contributing
 

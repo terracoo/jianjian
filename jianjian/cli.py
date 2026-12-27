@@ -20,7 +20,7 @@ from . import __version__
 from .cuts import PRESET_ALIASES, PRESETS, preset_table
 from .edit import pick_mt_model
 from .job import changed as file_changed
-from .util import die, find_ffmpeg, ffmpeg_caps, is_mac, log, mac_ram_gb, read_json
+from .util import die, find_ffmpeg, ffmpeg_caps, is_mac, log, mac_ram_gb, model_cached, read_json
 
 
 def _seconds(t: str) -> float:
@@ -386,10 +386,22 @@ def cmd_doctor(a) -> int:
         if warn:
             print(f"  WARNING: {warn}")
     else:
-        print("Kdenlive: not installed (optional: only --project kdenlive needs it; brew install --cask kdenlive)")
+        print("Kdenlive: not installed (optional: only --project kdenlive needs it; https://kdenlive.org)")
+    lacking = [n for n, exe in (("Node.js 22+", "npx"), ("ffmpeg", "ffmpeg"), ("ffprobe", "ffprobe")) if not shutil.which(exe)]
+    print("explainer visuals (optional): " + (f"not available, missing {', '.join(lacking)}; plain edits don't need them"
+                                              if lacking else "Node.js, ffmpeg and ffprobe found"))
     free = shutil.disk_usage(os.path.expanduser("~")).free / 1024 ** 3
     print(f"free disk: {free:.0f} GB")
-    print(f"translation model for this machine: {pick_mt_model('auto')}")
+    from .asr import MODEL_ALIASES
+    missing = False
+    for what, repo in (("transcription", MODEL_ALIASES["large-v3-turbo"]), ("translation", pick_mt_model("auto"))):
+        have = model_cached(repo)
+        print(f"  [{'ok' if have else '--'}] {what} model: {repo}" + ("" if have else " (not downloaded)"))
+        missing = missing or not have
+    if missing:
+        setup = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "setup.sh")
+        print(f"Models are missing. Run:  bash {shlex.quote(setup)}\n缺少模型，请运行上面的命令。")
+        ok = False
     return 0 if ok else 1
 
 

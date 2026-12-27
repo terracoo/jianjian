@@ -78,6 +78,26 @@ def find_ffmpeg() -> Optional[str]:
     return seen[0] if seen else None
 
 
+def model_cached(repo: str) -> bool:
+    """Are this model's config and weights in the Hugging Face cache? Looks only on disk. (Not
+    snapshot_download(local_files_only=True): it also wants the README, which loading never fetches.)"""
+    try:
+        from huggingface_hub import try_to_load_from_cache
+    except ImportError:
+        return False
+
+    def path(name: str) -> str:
+        p = try_to_load_from_cache(repo, name)
+        return p if isinstance(p, str) and os.path.isfile(p) else ""
+
+    if not path("config.json"):
+        return False
+    index = path("model.safetensors.index.json")
+    if index:  # it names every weight file
+        return all(path(n) for n in set(read_json(index)["weight_map"].values()))
+    return any(path(n) for n in ("model.safetensors", "weights.safetensors", "weights.npz"))
+
+
 def ffmpeg_caps(ffmpeg: str) -> dict:
     def q(arg):
         try:
